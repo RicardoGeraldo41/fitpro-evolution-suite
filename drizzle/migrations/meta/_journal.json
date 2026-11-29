@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795993253897,
+      "tag": "0000_mensalidades_auto_e_limite_cadastro",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795993273335,
+      "tag": "0001_enable_pg_cron",
+      "breakpoints": true
+    }
+  ]
+}

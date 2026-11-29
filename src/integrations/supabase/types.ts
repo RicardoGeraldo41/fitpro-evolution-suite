@@ -424,6 +424,24 @@ export type Database = {
           },
         ]
       }
+      cadastro_tentativas: {
+        Row: {
+          chave: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          chave: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          chave?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       conquistas: {
         Row: {
           codigo: string

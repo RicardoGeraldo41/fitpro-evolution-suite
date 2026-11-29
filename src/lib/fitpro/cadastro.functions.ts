@@ -1,5 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getRequestHeader } from "@tanstack/react-start/server";
+
+/** Máximo de tentativas de cadastro por chave (e-mail ou IP) dentro da janela. */
+export const LIMITE_CADASTRO = 5;
+export const JANELA_CADASTRO_MIN = 60;
+export function excedeuLimite(tentativasRecentes: number): boolean {
+  return tentativasRecentes >= LIMITE_CADASTRO;
+}
 
 const codigoSchema = z
   .string()
@@ -66,6 +74,21 @@ export const cadastrarPerfil = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const email = data.email.toLowerCase();
+
+    const ip = (getRequestHeader("cf-connecting-ip") || getRequestHeader("x-forwarded-for") || "").split(",")[0].trim();
+    const chaves = ["email:" + email, ...(ip ? ["ip:" + ip] : [])];
+    const desde = new Date(Date.now() - JANELA_CADASTRO_MIN * 60_000).toISOString();
+    for (const chave of chaves) {
+      const { count } = await supabaseAdmin
+        .from("cadastro_tentativas")
+        .select("id", { count: "exact", head: true })
+        .eq("chave", chave)
+        .gte("created_at", desde);
+      if (excedeuLimite(count ?? 0)) {
+        throw new Error("Muitas tentativas de cadastro. Aguarde 1 hora e tente novamente.");
+      }
+    }
+    await supabaseAdmin.from("cadastro_tentativas").insert(chaves.map((chave) => ({ chave })));
 
     let academia_id: string;
     let academia_nome: string;
